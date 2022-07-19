@@ -86,7 +86,7 @@ Field names that …
 #### Step 1: File Selection
 The Georeference Matcher user interface is simple and direct. The first step for data users is to select the data file they wish to upload.
 
-XXXXXXXXXXXX 
+![](https://github.com/VertNet/bels/blob/main/images/Doc_Wiki_Fig1.jpg)
 
 Click the **Choose File** button. A file selection window will open to permit the selection of a data file on a local computer or network.
 
@@ -95,12 +95,12 @@ Select the desired data file. Click **Open**.
 #### Step 2: Notification destination
 Next, enter the email address to which the service should return the link to the output file. Currently, only one email address is permitted for each submission.
 
-XXXXXXXXXXXX 
+![](https://github.com/VertNet/bels/blob/main/images/Doc_Wiki_Fig2.jpg)
 
 #### Step 3: Output file name
 Provide a file name for the output file.
 
-XXXXXXXXXXXXXXXX
+![](https://github.com/VertNet/bels/blob/main/images/Doc_Wiki_Fig3.jpg)
 
 When the Georeference Matcher returns a link to an output file to the email address provided in Step 2, the output file name will have a UUID appended to it to distinguish it from any other requested filename that might be otherwise the same. For example, if the name “architeuthis_sightings” is provided, the results will be returned in a zipped CSV (.csv.gz) with this name plus the unique identifier provided by process that ran on that input file.
 
@@ -109,7 +109,7 @@ _Example: the requested file named “architeuthis_sightings” will be returned
 #### Step 4: Submit
 Finally, click the **Submit** button.
 
-XXXXXXXXXXXXXXXXX
+![](https://github.com/VertNet/bels/blob/main/images/Doc_Wiki_Fig4.jpg)
 
 When these steps are completed correctly, a short message will be displayed in the browser window:
 
