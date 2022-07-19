@@ -85,3 +85,46 @@ Field names that …
 ### User Interface
 #### Step 1: File Selection
 The Georeference Matcher user interface is simple and direct. The first step for data users is to select the data file they wish to upload.
+
+XXXXXXXXXXXX 
+
+Click the **Choose File** button. A file selection window will open to permit the selection of a data file on a local computer or network.
+
+Select the desired data file. Click **Open**.
+
+#### Step 2: Notification destination
+Next, enter the email address to which the service should return the link to the output file. Currently, only one email address is permitted for each submission.
+
+XXXXXXXXXXXX 
+
+#### Step 3: Output file name
+Provide a file name for the output file.
+
+XXXXXXXXXXXXXXXX
+
+When the Georeference Matcher returns a link to an output file to the email address provided in Step 2, the output file name will have a UUID appended to it to distinguish it from any other requested filename that might be otherwise the same. For example, if the name “architeuthis_sightings” is provided, the results will be returned in a zipped CSV (.csv.gz) with this name plus the unique identifier provided by process that ran on that input file.
+
+_Example: the requested file named “architeuthis_sightings” will be returned as something akin to “architeuthis_sightings-89b1b305-e10c-4c85-97b3-c25dc32a7f68.csv.gz”_.
+
+#### Step 4: Submit
+Finally, click the **Submit** button.
+
+XXXXXXXXXXXXXXXXX
+
+When these steps are completed correctly, a short message will be displayed in the browser window:
+
+    “An email with a link to the results will be sent to [email address provided].”
+
+To submit a new data file to the Georeference Matcher, return to https://localityservice.uc.r.appspot.com/, or click the **Back** button on your browser and fill in the page with the updated information for the new job.
+
+
+## Georeference Matcher Web App Output
+After the Georefrence Matcher has processed the submitted data file, an email will be sent to the address provided in Step 2 above (in the section [Georeference Matcher Web App](#Georeference-Matcher-Web-App)) with a link to download the results. The output file is a CSV file that has been gzipped. When an output file is received, it can be opened using extraction software, such as 7zip, The Unarchiver, or RAR Extractor (applications will vary depending upon the operating system in use on the local computer). Once extracted the output file will be available as a CSV.
+
+### Opening the Output File
+The output file can be opened by a wide range of text readers and spreadsheet applications. Text readers, such as BBEdit, Atom, Sublime, or Notepad++ are the recommended tools to review the data file because they will not modify the data within. If it is necessary to view the data file in a spreadsheet application, such as Excel or Numbers, **DO NOT DOUBLE CLICK** the CSV file to open it. Doing so is very likely to cause the default spreadsheet application to re-interpret the data in the data file. This may cause changes to the data values produced by the Georeference Matcher and cause any future analyses to be inaccurate and incorrect. Instead, use the spreadsheet application’s import procedures to avoid these issues. The file should be imported as a comma delimited file with UTF-8 encoding.
+
+### Fields in the Output File
+Once open in a text reader or spreadsheet application, interpreted versions (see the section [Field Name Modifications](#Field-Name-Modifications), above) of all of the fields that were present in the original data file uploaded to the web app will be present. In addition to the original fields, 18 new columns will have been appended after the last original column. These fields are described at the end of this document in the section [Georeference Matcher Field Descriptions](#Georeference-Field-Descriptions).
+
+### Example
