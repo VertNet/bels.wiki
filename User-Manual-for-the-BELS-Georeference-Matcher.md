@@ -128,3 +128,147 @@ The output file can be opened by a wide range of text readers and spreadsheet ap
 Once open in a text reader or spreadsheet application, interpreted versions (see the section [Field Name Modifications](#Field-Name-Modifications), above) of all of the fields that were present in the original data file uploaded to the web app will be present. In addition to the original fields, 18 new columns will have been appended after the last original column. These fields are described at the end of this document in the section [Georeference Matcher Field Descriptions](#Georeference-Field-Descriptions).
 
 ### Example
+The uploaded data file contains one record with the following verbatim fields: 
+
+_CONTINENT_: Europe
+_COUNTRY_: Ireland
+_COUNTRYCODE_: IE
+_LOCALITY_: Bunowen R.(at Glengowla)
+
+Step 1:
+The field names are translated to _continent, country, countryCode, locality_.
+
+Step 2:
+The input contains a _countryCode_ field from which the ISO country code can be determined, no error.
+
+Step 3:
+The user is notified that an email will be sent to the address provided.
+
+Step 4:
+A new field, _match_country_, is created and populated with the value 'IE' from the input field _COUNTRYCODE_.
+
+Step 5:
+A new field, _interpreted_countrycode_, is created and populated with the value 'IE' from the preferred value of 'IE' in the _countrycode_lookup_ vocabulary.
+
+Step 6:
+Three strings to match against are created from the input data, as follow:
+- **match sans coordinates** - "iebunowenratglengowla"
+- **match using verbatim coordinates** - "iebunowenratglengowla"
+- **match using all coordinates** - "iebunowenratglengowla"
+
+Step 7:
+The service looks for a match first using the **match using all coordinates** string and, in this example, is unsuccessful. Continuing, the service finds a match using the **match using verbatim coordinates** string. 
+- The results of the best georeference for this matching string are:
+   
+   - **bels_decimallatitude**: 53.065133
+   - **bels_decimallongitude**: -9.366403
+   - **bels_geodeticdatum**: epsg:4326
+   - **bels_coordinateuncertaintyinmeters**: 100
+
+- The matching georeference did not contain data in the following fields, so they were left blank:
+   - **bels_georeferencedby**:
+   - **bels_georeferenceddate**:
+   - **bels_georeferenceprotocol**:
+   - **bels_georeferencesources**:
+
+- The matching georeference contained data in georeferenceRemarks and that data was returned:
+   - **bels_georeferenceremarks**: Data has been captured using a grid reference system. Provided location represents cell’s center point and uncertainty represents cell’s size
+
+- The matching georeference was given a score of “1” because it contained georeferencingRemarks. See the BELS GitHub repository for a full scoring system (https://github.com/VertNet/bels):
+   - **bels_georeference_score**: 1
+
+- The source of the georeference was a snapshot of data aggregated via GBIF:
+   - **bels_georeference_source**: GBIF
+
+- The number of matching georeferences was “1”.
+   - **bels_best_of_n_georeferences**: 1
+
+- The string for which a match was found is given in the bels_match_type:
+   - **bels_match_type**: match using verbatim coords
+
+
+## Georeference Matcher API
+The BELS Georeference Matcher Application Programming Interface (root URL at https://localityservice.uc.r.appspot.com/api/) provides the service to find existing georeferences from the gazetteer aggregated from data shared via GBIF and iDigBio, plus the best-pratice georeferences produced in the large-scale collaborative georeference projects that were precursors to VertNet (MaNIS, HerpNET, and ORNIS). The API currently has one endpoint:
+
+https://localityservice.uc.r.appspot.com/api/bestgeoref
+
+which accepts POST requests formatted in JavaScript Object Notation (JSON). The basic structure required in the best georeference request is:
+
+    {'give_me':'best_georef', 'for_location': {} }
+
+where the for_location must be filled with key:value pairs for the input fields to be used to find a match. The characteristics and treatment of input fields is the same as described in the Web App sections [Field Names](#Field-Names) and [Field Name Modifications](#Field-Name-Modifications), above. Following is an example JSON request:
+
+    '{"give_me": "BEST_GEOREF", "for_location": {"ID":"1", "continent":"Europe", "country": "United Kingdom", "countrycode":"UK", "stateprovince":"England", "county":"Kent County", "locality":"Barnworth"}}'
+
+One can test the API from a command line interface using curl, as follows:
+
+    curl -X POST -H "Content-Type: application/json" -d '{"give_me": "BEST_GEOREF", "for_location": {"ID":"1",  "continent":"Europe","country": "United Kingdom", "countrycode":"UK", "stateprovince":"England", "county":"Kent County", "locality":"Barnworth"}}' https://localityservice.uc.r.appspot.com/api/bestgeoref
+
+### Georeference Matcher API Output
+The BELS Georeference Matcher API returns results as JSON. A successful match will return a response with status "success" and the result of the matching process, which will include all of the fields in the "for_location" part of the request, plus fields added by the service (see the section [Georeference Matcher Field Descriptions](#Georeference-Matcher-Field-Descriptions)).  
+
+The result for the example request in the previous section, as of the writing of this manual, should be expected similar to the following:
+   
+    {"Message": {"status": "success", "elapsed_time": "0.716s", "result": {"ID": "1", "continent": "Europe", "country": "United Kingdom", "countrycode": "UK", "stateprovince": "England", "county": "Kent County", "locality": "Barnworth", "bels_countrycode": "GB", "bels_match_string": "gbenglandkentcountybarnworth", "bels_decimallatitude": 51.179279, "bels_decimallongitude": 0.630518, "bels_geodeticdatum": "epsg:4326", "bels_coordinateuncertaintyinmeters": 21832, "bels_georeferencedby": null, "bels_georeferenceddate": "2019", "bels_georeferenceprotocol": "digital resource", "bels_georeferencesources": "GEOLocate", "bels_georeferenceremarks": "COGE georeferencing summer 2020: hforbes 7/9/2020 8:57:52 PM,", "bels_georeference_score": 29, "bels_georeference_source": "iDigBio", "bels_best_of_n_georeferences": 1, "bels_match_type": "match sans coords"}}}
+
+During processing (see the section [BELS Georeference Matching Process](#BELS-Georeference-Matching-Process), above), the country code "GB" was determined by looking up the value "UK" in the _countrycode_ field in the input. You can see this choice reflected in the value of the output field _bels_countrycode_. The Georeference Matcher used that country code and constructed several strings by which to try to find a match. The string used to find the best successful match was "gbenglandkentcountybarnworth" as you can see in the _bels_match_string field_ in the response. That string was constructed using the rules for "match sans coords", as can be seen in the value of the _bels_match_type_. The coordinates, datum and uncertainty were all derived from a georeference in the gazetteer aggregated out of iDigBio and having been originally generated in 2020 through the GEOLocate online collaborative georeferencing platform COGE. The original georeference was the only one used to generate the georeference returned in this response, as can be ascertained from the value "1" for the field _bels_best_of_n_georeferences_.
+
+
+## Georeference Matcher Field Descriptions
+* **bels_match_country**: the value used to look up the ISO 3166-1 alpha-2 country code.
+
+* **bels_interpreted_countrycode**: the value returned in the lookup of the match_country in the country lookup vocabulary (see https://github.com/VertNet/bels/blob/main/bels/vocabularies/countrycode.txt).
+
+* **bels_matchwithcoords**: the string constructed to make a first attempt at finding a georeference for a Location with the same interpreted meaning. This field is based on the simplification of the content of all of the following input fields:
+
+   _waterbody, islandGroup, island, stateProvince, county, municipality, locality, verbatimLocality, minimumElevationInMeters, maximumElevationInMeters, verbatimElevation, verticalDatum, minimumDepthInMeters, maximumDepthInMeters, verbatimDepth, verbatimCoordinates, verbatimLatitude, verbatimLongitude, decimalLatitude, decimalLongitude_.
+
+* **bels_matchverbatimcoords**: the string constructed to make a second attempt at finding a georeference for a Location with the same interpreted meaning. This field is based on the simplification of the content of all of the following input fields: 
+
+   _waterbody, islandGroup, island, stateProvince, county, municipality, locality, verbatimLocality, minimumElevationInMeters, maximumElevationInMeters, verbatimElevation, verticalDatum, minimumDepthInMeters, maximumDepthInMeters, verbatimDepth, verbatimCoordinates, verbatimLatitude, verbatimLongitude_
+
+* **bels_matchsanscoords**: the string constructed to make a second attempt at finding a georeference for a Location with the same interpreted meaning. This field is based on the simplification of the content of all of the following input fields:
+
+   _waterbody, islandGroup, island, stateProvince, county, municipality, locality, verbatimLocality, minimumElevationInMeters, maximumElevationInMeters, verbatimElevation, verticalDatum, minimumDepthInMeters, maximumDepthInMeters, verbatimDepth_
+
+* **bels_decimallatitude**: the _decimalLatitude_ of the best georeference returned by the service if a match is found.
+
+* **bels_decimallongitude**: the _decimalLongitude_ of the best georeference returned by the service  if a match is found.
+
+* **bels_geodeticdatum**: the _geodeticDatum_ of the best georeference returned by the service if a match is found. The value of this field, if present, should always be "epsg:4326", corresponding to the WGS84 coordinate reference system.
+
+* **bels_coordinateuncertaintyinmeters**: the _coordinateUncertaintyInMeters_ of the best georeference returned by the service if a match is found and if that match contains a value for this field.
+
+* **bels_georeferencedby**: the value of _georeferencedBy_ of the best georeference returned by the service if a match is found and if that match contains a value for this field.
+
+* **bels_georeferenceddate**: the value of _georeferencedDate_ of the best georeference returned by the service if a match is found and if that match contains a value for this field.
+
+* **bels_georeferenceprotocol**: the value of _georeferenceProtocol_ of the best georeference returned by the service if a match is found and if that match contains a value for this field.
+
+* **bels_georeferencesources**: the value of _georeferenceSources_ for the best georeference returned by the service if a match is found and if that match contains a value for this field.
+
+* **bels_georeferenceremarks**: the value of _georeferenceRemarks_ for the best georeference returned by the service if a match is found and if that match contains a value for this field.
+
+* **bels_georeference_score**: the score for the best georeference returned by the service based on the presence and completeness of georeference metadata. A more detailed description of the scoring system is available in the BELS GitHub repository at (https://github.com/VertNet/bels).
+
+* **bels_georeference_source**: the data aggregation from which the best georeference returned by the service was derived (e.g., GBIF, iDigBio, VertNet).
+
+* **bels_best_of_n_georeferences**: the number of original georeferences for the matching string from which the best georeference returned by the service was derived.
+
+* **bels_match_type**: the method by which the best georeference returned by the service was determined. The possible values for this field in order of highest priority for being a best georeference are:
+
+    * **original georeference** - the unmodified georeference provided in the input.
+    * **match using coords** - the match was found using the string constructed with verbatim and decimal coordinates included.
+    * **match using verbatim coords** - the match was found using the string constructed with verbatim coordinates included, but not with the decimal coordinates included.
+    * **match sans coords** - the match was found using the string constructed without verbatim coordinates and without decimal coordinates included.
+    * **original coordinates only** - no match for a best georeference was found using the three matching strings, so the original coordinates (without a fully specified georeference including both geodeticDatum and coordinateUncertaintyInMeters) was retained unmodified.
+    * **match using coords - coords only** - none of the types of match above was successful, but the match using coordinates string was able to retrieve coordinates (without a fully specified georeference including both geodeticDatum and coordinateUncertaintyInMeters).
+    * **match using verbatim coords - coords only** - none of the types of match above was successful, but the match using verbatim coordinates string was able to retrieve coordinates (without a fully specified georeference including both geodeticDatum and coordinateUncertaintyInMeters).
+    * **match sans coords - coords only** - none of the types of match above was successful, but the match sans coordinates string was able to retrieve coordinates (without a fully specified georeference including both geodeticDatum and coordinateUncertaintyInMeters).  
+
+<br> 
+<br> 
+<br> 
+<br> BELS is Copyright 2022 Rauthiflor LLC
+
+User Manual Licenced under CC-BY, [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
